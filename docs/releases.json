@@ -517,5 +517,13 @@
     "fixed": [
       "Starting a lead from the command line no longer exits silently: every start now ends with a row and a reason."
     ]
+  },
+  "0.34.0": {
+    "date": "2026-12-02",
+    "new": [
+      "A desk whose desk.json names provider openrouter runs on OpenRouter, its key read by the launched shell from the OPENROUTER_API_KEY line of ~/.lco-worker.env.",
+      "The key never reaches a command, log or file the office writes; without it the desk starts on the Claude subscription and its start row and health say so.",
+      "Desk-board and desk-health show each desk's provider and model."
+    ]
   }
 }

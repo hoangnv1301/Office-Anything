@@ -6,7 +6,7 @@
 browser, a live board, and limits that are enforced, not suggested.
 
 <a href="https://github.com/hoangnv1301/Office-Anything/actions/workflows/test.yml"><img alt="ci" src="https://github.com/hoangnv1301/Office-Anything/actions/workflows/test.yml/badge.svg"></a>
-<img alt="tests" src="https://img.shields.io/badge/tests-803%20passing-3fb950">
+<img alt="tests" src="https://img.shields.io/badge/tests-811%20passing-3fb950">
 <img alt="dependencies" src="https://img.shields.io/badge/dependencies-0-3fb950">
 <a href="https://github.com/hoangnv1301/Office-Anything/releases"><img alt="version" src="https://img.shields.io/github/package-json/v/hoangnv1301/Office-Anything?filename=.claude-plugin%2Fplugin.json&label=version&color=8957e5"></a>
 <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT-blue"></a>
@@ -624,6 +624,14 @@ busy marker, for example a page lock or a send lock. A non-zero exit counts as b
 on Opus while its case runs stay on Sonnet (`"mainModel": "opus", "model": "sonnet"`, 0.28.2). Flags and
 models are checked to be plain words, never shell. Native primitives: the session registry
 (`~/.claude/sessions`), `claude --resume <id>` and `--name`.
+
+A desk can also run on another provider: `"provider": "openrouter"` in its `desk.json`, with the
+OpenRouter model id in `"model"` or `"mainModel"` (e.g. `"model": "z-ai/glm-5.3"`). Its launches and
+restarts then carry the provider's base URL and model environment and pass `--model <id>`, and the
+key is read by the launched shell from the `OPENROUTER_API_KEY` line of `~/.lco-worker.env` — never
+written into any command, log or file this plugin produces. Without that line the desk launches
+normally on the Claude subscription and its start row and health say so. Desk-board and desk-health
+show each desk's provider and model.
 
 ### The lead's permission mode, and "Held peer message"
 
