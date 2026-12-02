@@ -188,6 +188,7 @@ export function gatherOffice(root, {
     const stats = transcriptStats(join(home, '.claude', 'projects', slug))
     return {
       name: d.name, title: d.title ?? d.name, kind: d.kind, port: d.port, live: d.live,
+      provider: d.provider ?? null, model: d.mainModel ?? d.model ?? null,
       stats,
       idleMin: stats ? Math.round((now - stats.lastActiveMs) / 60000) : null,
       worktop: worktop(join(tmp, `claude-${uid}`, slug)).map((f) => ({ ...f, ageMin: Math.round((now - f.at) / 60000) })),
