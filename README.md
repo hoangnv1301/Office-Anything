@@ -6,7 +6,7 @@
 browser, a live board, and limits that are enforced, not suggested.
 
 <a href="https://github.com/hoangnv1301/Office-Anything/actions/workflows/test.yml"><img alt="ci" src="https://github.com/hoangnv1301/Office-Anything/actions/workflows/test.yml/badge.svg"></a>
-<img alt="tests" src="https://img.shields.io/badge/tests-811%20passing-3fb950">
+<img alt="tests" src="https://img.shields.io/badge/tests-814%20passing-3fb950">
 <img alt="dependencies" src="https://img.shields.io/badge/dependencies-0-3fb950">
 <a href="https://github.com/hoangnv1301/Office-Anything/releases"><img alt="version" src="https://img.shields.io/github/package-json/v/hoangnv1301/Office-Anything?filename=.claude-plugin%2Fplugin.json&label=version&color=8957e5"></a>
 <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT-blue"></a>
@@ -632,6 +632,12 @@ key is read by the launched shell from the `OPENROUTER_API_KEY` line of `~/.lco-
 written into any command, log or file this plugin produces. Without that line the desk launches
 normally on the Claude subscription and its start row and health say so. Desk-board and desk-health
 show each desk's provider and model.
+
+`"provider": "minimax"` runs a desk on the MiniMax plan instead: its `"model"` or `"mainModel"` is a
+MiniMax model, and the key is read by the launched shell from the `MINIMAX_API_KEY` line of the same
+`~/.lco-worker.env` — never written into a command, log or file. Its small-model setting is the desk's
+own model, since MiniMax has no DeepSeek. Without that line the desk launches on the Claude subscription
+and its start row and health say so.
 
 ### The lead's permission mode, and "Held peer message"
 

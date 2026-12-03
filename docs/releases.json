@@ -525,5 +525,14 @@
       "The key never reaches a command, log or file the office writes; without it the desk starts on the Claude subscription and its start row and health say so.",
       "Desk-board and desk-health show each desk's provider and model."
     ]
+  },
+  "0.35.0": {
+    "date": "2026-12-03",
+    "new": [
+      "A desk whose desk.json names provider minimax runs on MiniMax, its key read by the launched shell from the MINIMAX_API_KEY line of ~/.lco-worker.env.",
+      "Each provider reads its own key line: a MiniMax key does not serve an OpenRouter desk, nor the other way round.",
+      "Its small-model setting is the desk's own model, since MiniMax has no DeepSeek to fall back on.",
+      "Without that key line the desk starts on the Claude subscription and its start row and health say so."
+    ]
   }
 }
