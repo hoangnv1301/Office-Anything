@@ -55,6 +55,16 @@ const providerCommand = (dir) =>
   + ' ANTHROPIC_DEFAULT_HAIKU_MODEL=deepseek/deepseek-v4.1-flash'
   + ` claude --name 'desk-quotes' --model ${GLM}`
 
+const MMODEL = 'MiniMax-M2.5'
+const minimaxCommand = (dir) =>
+  `cd '${dir}' && OFFICE_ROLE='desk-quotes'`
+  + ' ANTHROPIC_BASE_URL=https://api.minimax.io/anthropic'
+  + ` ANTHROPIC_AUTH_TOKEN="$(sed -n 's/^MINIMAX_API_KEY=//p' "$HOME"/.lco-worker.env | tail -1)"`
+  + ' ANTHROPIC_API_KEY='
+  + ` ANTHROPIC_MODEL=${MMODEL} ANTHROPIC_DEFAULT_SONNET_MODEL=${MMODEL} ANTHROPIC_DEFAULT_OPUS_MODEL=${MMODEL} CLAUDE_CODE_SUBAGENT_MODEL=${MMODEL}`
+  + ` ANTHROPIC_DEFAULT_HAIKU_MODEL=${MMODEL}`
+  + ` claude --name 'desk-quotes' --model ${MMODEL}`
+
 test('a desk that names provider openrouter launches with its env, its model on the flag, and never the key itself', async () => {
   const w = world({ desks: { quotes: { provider: 'openrouter', model: GLM } } })
   keyHome(w.home)
@@ -101,6 +111,50 @@ test('a restart of a live provider desk launches with the same env', async () =>
   assert.equal(rows[0].state, 'restarted', JSON.stringify(rows))
   assert.equal(term.made[0].command, `${providerCommand(w.desk('quotes'))} --resume ${ID(1)}`)
   assert.doesNotMatch(term.made[0].command, new RegExp(KEY))
+})
+
+test('a desk that names provider minimax launches on the MiniMax endpoint, its own model as the small one, and never the key itself', async () => {
+  const w = world({ desks: { quotes: { provider: 'minimax', model: MMODEL } } })
+  keyHome(w.home, `OTHER=1\nMINIMAX_API_KEY=${KEY}\n`)
+  const live = [], term = fakeTerm(live)
+  const rows = await start(w.root, 'quotes', opts(w, live, term))
+  assert.equal(rows[0].state, 'up', JSON.stringify(rows))
+  assert.equal(term.made[0].command, minimaxCommand(w.desk('quotes')))
+  assert.doesNotMatch(term.made[0].command, new RegExp(KEY), 'the key is read by the shell at launch, never written into the command')
+  assert.doesNotMatch(JSON.stringify(rows), new RegExp(KEY))
+})
+
+test('without the MINIMAX_API_KEY line the MiniMax desk launches normally on the Claude subscription, whatever other key is beside it, and the row names that line', async () => {
+  const w = world({ desks: { quotes: { provider: 'minimax', model: MMODEL } } })
+  const plain = `cd '${w.desk('quotes')}' && OFFICE_ROLE='desk-quotes' claude --name 'desk-quotes' --model ${MMODEL}`
+  const live = [], term = fakeTerm(live)
+  const rows = await start(w.root, 'quotes', opts(w, live, term))
+  assert.equal(rows[0].state, 'up', JSON.stringify(rows))
+  assert.equal(term.made[0].command, plain)
+  assert.match(rows[0].why, /provider minimax is not applied: ~\/\.lco-worker\.env is missing/)
+  keyHome(w.home, `OTHER=1\nOPENROUTER_API_KEY=${KEY}\nMINIMAX_API_KEY=\n`)
+  const live2 = [], term2 = fakeTerm(live2)
+  const rows2 = await start(w.root, 'quotes', opts(w, live2, term2))
+  assert.equal(rows2[0].state, 'up', JSON.stringify(rows2))
+  assert.equal(term2.made[0].command, plain)
+  assert.match(rows2[0].why, /provider minimax is not applied: ~\/\.lco-worker\.env has no MINIMAX_API_KEY line/)
+  assert.doesNotMatch(JSON.stringify(rows2), new RegExp(KEY))
+})
+
+test('openrouter is unchanged beside minimax: with both keys in the file it still launches on its own URL, key line and small model, and the MiniMax key alone does not serve it', async () => {
+  const w = world({ desks: { quotes: { provider: 'openrouter', model: GLM } } })
+  keyHome(w.home, `MINIMAX_API_KEY=${KEY}\nOPENROUTER_API_KEY=${KEY}\n`)
+  const live = [], term = fakeTerm(live)
+  const rows = await start(w.root, 'quotes', opts(w, live, term))
+  assert.equal(rows[0].state, 'up', JSON.stringify(rows))
+  assert.equal(term.made[0].command, providerCommand(w.desk('quotes')))
+  assert.doesNotMatch(term.made[0].command, new RegExp(KEY))
+  keyHome(w.home, `MINIMAX_API_KEY=${KEY}\n`)
+  const live2 = [], term2 = fakeTerm(live2)
+  const rows2 = await start(w.root, 'quotes', opts(w, live2, term2))
+  assert.equal(rows2[0].state, 'up', JSON.stringify(rows2))
+  assert.match(rows2[0].why, /provider openrouter is not applied: ~\/\.lco-worker\.env has no OPENROUTER_API_KEY line/)
+  assert.doesNotMatch(term2.made[0].command, /ANTHROPIC_|minimax/i)
 })
 
 test('a provider the launcher does not know, or one without a model, refuses the launch', () => {
