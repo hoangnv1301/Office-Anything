@@ -525,5 +525,11 @@
       "The key never reaches a command, log or file the office writes; without it the desk starts on the Claude subscription and its start row and health say so.",
       "Desk-board and desk-health show each desk's provider and model."
     ]
+  },
+  "0.34.1": {
+    "date": "2026-12-16",
+    "new": [
+      "A desk whose desk.json names provider zai runs on the Z.ai GLM plan, its key read by the launched shell from the ZAI_API_KEY line."
+    ]
   }
 }

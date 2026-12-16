@@ -111,6 +111,22 @@ test('a provider the launcher does not know, or one without a model, refuses the
   assert.equal(providerEnv({ name: 'quotes', provider: 'openrouter', model: GLM }, { home: '/tmp', read: () => { throw new Error('no') } }).env.length, 0)
 })
 
+test('a desk on provider zai launches on the Z.ai endpoint with its own key line, and without that line it stays on Claude', () => {
+  const t = { name: 'quotes', tag: 'desk-quotes', dir: '/tmp/x', provider: 'zai', model: 'glm-5.4' }
+  const home = mkdtempSync(join(tmpdir(), 'oa-zai-'))
+  keyHome(home)
+  const none = providerEnv(t, { home })
+  assert.equal(none.env.length, 0)
+  assert.match(none.warn, /provider zai is not applied: ~\/\.lco-worker\.env has no ZAI_API_KEY line/)
+  keyHome(home, `OPENROUTER_API_KEY=${KEY}\nZAI_API_KEY=${KEY}\n`)
+  const cmd = launchCommand({ cfg: {}, target: t, home })
+  assert.ok(cmd.includes(' ANTHROPIC_BASE_URL=https://api.z.ai/api/anthropic '), cmd)
+  assert.ok(cmd.includes(`ANTHROPIC_AUTH_TOKEN="$(sed -n 's/^ZAI_API_KEY=//p' "$HOME"/.lco-worker.env | tail -1)"`), cmd)
+  assert.ok(cmd.includes(' ANTHROPIC_DEFAULT_HAIKU_MODEL=glm-5.4 '), cmd)
+  assert.ok(cmd.includes(' --model glm-5.4'), cmd)
+  assert.ok(!cmd.includes(KEY))
+})
+
 test('providerKeyState answers whether the line is there, never with the value', () => {
   const home = mkdtempSync(join(tmpdir(), 'oa-key-'))
   assert.equal(providerKeyState({ home }).present, false)
