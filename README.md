@@ -631,7 +631,8 @@ restarts then carry the provider's base URL and model environment and pass `--mo
 key is read by the launched shell from the `OPENROUTER_API_KEY` line of `~/.lco-worker.env` — never
 written into any command, log or file this plugin produces. Without that line the desk launches
 normally on the Claude subscription and its start row and health say so. Desk-board and desk-health
-show each desk's provider and model.
+show each desk's provider and model. `"provider": "zai"` does the same on the Z.ai GLM plan
+(`https://api.z.ai/api/anthropic`, the `ZAI_API_KEY` line, e.g. `"model": "glm-5.4"`).
 
 ### The lead's permission mode, and "Held peer message"
 
