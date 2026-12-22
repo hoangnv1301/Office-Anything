@@ -131,6 +131,9 @@ test('close stops the session and releases; force-release needs the human\'s wor
   assert.equal(a.held['SC-261009-137'], undefined)
   assert.match(r.why, /stopped pid 4242/)
   assert.equal(a.calls.find((c) => c.op === 'release').end, 'idle', 'a close is no crash')
+  a.held['SC-261009-199'] = 'desk-design--SC-261009-199'
+  closeCase(root, 'design', 'SC-261009-199', 'done', run(root, [], { adapter: a.fn }))
+  assert.equal(a.calls.filter((c) => c.op === 'release').at(-1).end, 'crashed', 'its session was already gone')
   a.held['SC-261009-200'] = 'desk-design--SC-261009-200'
   assert.equal(forceRelease(root, 'design', 'SC-261009-200', { by: 'lead' }, run(root, [], { adapter: a.fn })).state, 'refused')
   assert.equal(forceRelease(root, 'design', 'SC-261009-200', { by: 'lead', said: 'the owner: take it back' }, run(root, [], { adapter: a.fn })).state, 'released')

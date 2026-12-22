@@ -23,7 +23,7 @@ token, same CLAUDE.md. The parent desk stays for everything that is not one case
    in a loop.
 4. `node lib/cases.mjs route "<message>"` says which session a message about a case goes to:
    its live case session, or the parent desk.
-5. `node lib/cases.mjs close <desk> <key> --why "<reason>"` ends one; a stuck claim held by
+5. `node lib/cases.mjs close <desk> <key> --why "<reason>"` ends one (only one that is done: the book takes what it had as handled); a stuck claim held by
    someone else is released only with the human's words:
    `node lib/cases.mjs release <desk> <key> --by <name> --said "<what they said>"`.
 
