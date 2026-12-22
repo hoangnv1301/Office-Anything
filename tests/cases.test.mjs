@@ -120,6 +120,7 @@ test('a session that never comes up gives its claim back', async () => {
   const r = await openCase(root, 'design', 'SC-261009-137', o)
   assert.equal(r.state, 'failed')
   assert.equal(a.held['SC-261009-137'], undefined, 'released')
+  assert.equal(a.calls.find((c) => c.op === 'release').end, 'crashed', 'it never came up')
 })
 
 test('close stops the session and releases; force-release needs the human\'s words', async () => {
@@ -129,6 +130,7 @@ test('close stops the session and releases; force-release needs the human\'s wor
   assert.deepEqual(killed, [4242])
   assert.equal(a.held['SC-261009-137'], undefined)
   assert.match(r.why, /stopped pid 4242/)
+  assert.equal(a.calls.find((c) => c.op === 'release').end, 'idle', 'a close is no crash')
   a.held['SC-261009-200'] = 'desk-design--SC-261009-200'
   assert.equal(forceRelease(root, 'design', 'SC-261009-200', { by: 'lead' }, run(root, [], { adapter: a.fn })).state, 'refused')
   assert.equal(forceRelease(root, 'design', 'SC-261009-200', { by: 'lead', said: 'the owner: take it back' }, run(root, [], { adapter: a.fn })).state, 'released')
@@ -163,6 +165,7 @@ test('the sweep releases the claim of an opened case whose session is gone (it m
   const acts = await sweep(root, o)
   assert.deepEqual(acts.filter((x) => x.act === 'released').map((x) => x.key), ['SC-261009-137'])
   assert.equal(a.held['SC-261009-137'], undefined, 'the claim is given back')
+  assert.equal(a.calls.find((c) => c.op === 'release').end, 'crashed', 'nobody closed it')
 })
 
 test('route: a message naming a case goes to its live session, else to the parent; a case-less one stays put', () => {

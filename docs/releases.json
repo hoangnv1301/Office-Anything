@@ -531,5 +531,11 @@
     "new": [
       "A desk whose desk.json names provider zai runs on the Z.ai GLM plan, its key read by the launched shell from the ZAI_API_KEY line."
     ]
+  },
+  "0.34.2": {
+    "date": "2026-12-22",
+    "improved": [
+      "When a case session ends, the office's book is told whether it was closed in order or crashed, so it can decide on a fact and not on words."
+    ]
   }
 }
