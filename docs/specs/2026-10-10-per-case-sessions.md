@@ -62,7 +62,7 @@ Every request carries `"op"` and `"desk"` (the parent's name). `session` is alwa
 | `open` | none | `{"cases":[{"key","title","brief"}]}`: cases that need a session now, oldest first. `brief` is the text the child boots with |
 | `claim` | `key`, `session` | `{"ok":true}`, or `{"ok":false,"status":409,"holder":"<session>"}` when another session holds it |
 | `heartbeat` | `claims:[{key,session}]` | `{"lost":[{"key","holder"}]}`: claims that are no longer this session's. Core closes those children. Optional (0.10.3, backward compatible): `"idle":[{"key","since"}]`, the book's own clock for the idle close. `since` (ISO or ms) means quiet since then. `null` means something is owed (a draft in progress, a reply owed, a promise due), so core keeps the session open. A key that is left out falls back to core's own clock |
-| `release` | `key`, `session`, `why` | `{"ok":true}` (idempotent) |
+| `release` | `key`, `session`, `why`, `end` | `{"ok":true}` (idempotent). `end` (0.34.2) is `"idle"` for a close in order, `"crashed"` when the session never came up or its process is gone. `why` is words for a person; decide on `end` |
 | `forceRelease` | `key`, `by`, `said` | `{"ok":true,"was":"<session>"}`. `said` is the human's words, required and recorded (an override must cost something) |
 | `supersede` (optional) | `key`, `session`, `ref` | `{"ok":true}`. The project marks older work on that case as replaced. Core only relays it |
 

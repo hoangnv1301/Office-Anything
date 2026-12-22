@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.34.2
+
+- HOW A CASE ENDED IS A FIELD. The adapter's `release` request carries `end`: `"crashed"` when the session never came up (or there is no terminal adapter) or its process is gone, `"idle"` for every close in order. Until now the only sign was the text of `why`, so an adapter had to read words to know a crash from a close. An adapter that ignores the field works as before.
+
 ## 0.34.1
 
 - A DESK ON THE Z.AI GLM PLAN (#144, 2026-12-16: the owner moves customer-service desks onto the GLM coding plan to save the Claude subscription). `"provider": "zai"` launches with `ANTHROPIC_BASE_URL=https://api.z.ai/api/anthropic`, `ANTHROPIC_AUTH_TOKEN` read by the launched shell from the `ZAI_API_KEY` line of `~/.lco-worker.env`, and `ANTHROPIC_DEFAULT_HAIKU_MODEL=glm-5.4`. Each provider names its own key line; without it the desk stays on the Claude subscription and says so, as with `openrouter`.
