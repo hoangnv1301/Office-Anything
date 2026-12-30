@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.34.2
+
+- THE COMPACTOR SEES EVERY LEAD, AND A SESSION CAN ASK (2026-12-30, the owner: you should know yourself when to compact). A lead started in its department's folder was never looked at, because only the office root was accepted: no line about it in five days of log. `compact.smart.also` names sessions at the root that are no lead (a builder), judged by the lead's numbers. `node lib/smart-compact.mjs <root> ask --name <session> --why "<the job that just ended>"` lets a session say it is between jobs: judged after one idle minute, also while a background wait runs. Not a way to thrash: never under 150K, never within 90 minutes of the last one, void after an hour, and the small model still decides and writes the keep line.
+
 ## 0.34.1
 
 - A DESK ON THE Z.AI GLM PLAN (#144, 2026-12-16: the owner moves customer-service desks onto the GLM coding plan to save the Claude subscription). `"provider": "zai"` launches with `ANTHROPIC_BASE_URL=https://api.z.ai/api/anthropic`, `ANTHROPIC_AUTH_TOKEN` read by the launched shell from the `ZAI_API_KEY` line of `~/.lco-worker.env`, and `ANTHROPIC_DEFAULT_HAIKU_MODEL=glm-5.4`. Each provider names its own key line; without it the desk stays on the Claude subscription and says so, as with `openrouter`.
