@@ -531,5 +531,14 @@
     "new": [
       "A desk whose desk.json names provider zai runs on the Z.ai GLM plan, its key read by the launched shell from the ZAI_API_KEY line."
     ]
+  },
+  "0.34.2": {
+    "date": "2026-12-30",
+    "new": [
+      "An agent can say that its job has ended, and its long conversation is then tidied up at a quiet moment."
+    ],
+    "fixed": [
+      "A department lead working in its own folder is now tidied up like the others, it was skipped without a word before."
+    ]
   }
 }

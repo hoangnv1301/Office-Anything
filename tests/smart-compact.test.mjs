@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { smartConfig, smartLive, smartVerdict, sessionTail, keepLine, judge, judgeEnv, smartPass, panelItems, readLog, condensedTail, PROMPT_FILE, KEEP_MAX } from '../lib/smart-compact.mjs'
+import { smartConfig, smartLive, smartVerdict, sessionTail, keepLine, judge, judgeEnv, smartPass, panelItems, readLog, condensedTail, PROMPT_FILE, KEEP_MAX, askFor, wishOf } from '../lib/smart-compact.mjs'
 import { officeHealth } from '../lib/health.mjs'
 import { panelsOf } from '../board/serve.mjs'
 import { projectDirOf } from '../lib/conversation.mjs'
@@ -178,6 +178,52 @@ test('only desks and leads: a teammate (<desk>--<key>) and a stranger session ar
   o.live('Office Lead', o.root, 843, { ctx: 290_000, idleMin: 300 })
   const r = o.pass()
   assert.deepEqual(r.decisions.map((d) => d.session), ['Office Lead'])
+})
+
+test('a lead in its department folder is judged, and so is a session named in compact.smart.also; the same name elsewhere is not', () => {
+  const o = office()
+  const smart = { enable: true, also: ['full'] }
+  writeFileSync(join(o.root, 'office.json'), JSON.stringify({ departments: { sales: { lead: 'AICS', dir: 'departments/sales' } }, context: { capTokens: 300_000 }, compact: { smart } }))
+  mkdirSync(join(o.root, '.office'), { recursive: true })
+  writeFileSync(join(o.root, '.office', 'local.json'), JSON.stringify({ departments: ['sales'] }))
+  const dir = join(o.root, 'departments', 'sales')
+  mkdirSync(dir, { recursive: true })
+  o.live('AICS', dir, 844, { ctx: 290_000, idleMin: 300 })
+  o.live('full', o.root, 845, { ctx: 290_000, idleMin: 300 })
+  o.live('builder', o.root, 846, { ctx: 290_000, idleMin: 300 })
+  assert.deepEqual(o.pass().decisions.map((d) => [d.session, d.role]).sort(), [['AICS', 'lead'], ['full', 'lead']])
+  const p = office()
+  writeFileSync(join(p.root, 'office.json'), JSON.stringify({ context: { capTokens: 300_000 }, compact: { smart } }))
+  p.live('full', p.desk, 847, { ctx: 290_000, idleMin: 300 })
+  assert.deepEqual(p.pass().decisions, [], 'in another folder it is not that session')
+})
+
+test('a session asks for itself: judged after 1 minute, also in a shell; the judge still decides and the wish is used up', () => {
+  const o = office({ enable: true, dry_run: false, also: ['full'] })
+  o.live('full', o.root, 848, { ctx: 200_000, idleMin: 2, status: 'shell' })
+  const titles = [{ handle: 't-full', title: 'full' }]
+  assert.match(o.pass({ titles }).decisions[0].reason, /not provably idle/)
+  assert.ok(askFor(o.root, 'full', 'x').error && askFor(o.root, '../full', 'the release is out').error)
+  assert.equal(askFor(o.root, 'full', 'the release is out', NOW - MIN).ok, true)
+  const no = o.pass({ titles, run: o.answer({ compact_now: false, reason: 'a deploy is still running', keep: '' }) })
+  assert.equal(no.decisions[0].decision, 'no')
+  assert.match(o.asks.at(-1).input, /It asked to be compacted itself, because: the release is out/)
+  assert.equal(o.typed.length, 0)
+  assert.equal(wishOf(o.root, 'full', NOW), null, 'answered once')
+})
+
+test('⛔ a wish is no way to thrash: too small, too soon after the last one, or too old is a no', () => {
+  const conf = smartConfig({ compact: { smart: { enable: true } } })
+  const x = (ctx) => ({ role: 'lead', status: 'idle', idleSince: NOW - 5 * MIN, max: 500_000, tail: { ctx, pending: false, queued: 0, lastTools: [], lastAt: NOW - 5 * MIN } })
+  const wish = { at: NOW - MIN, why: 'the release is out' }
+  assert.equal(smartVerdict(conf, x(160_000), { now: NOW }).verdict, 'skip')
+  assert.equal(smartVerdict(conf, x(160_000), { now: NOW, wish }).verdict, 'ask')
+  assert.match(smartVerdict(conf, x(140_000), { now: NOW, wish }).why, /under 150K/)
+  assert.match(smartVerdict(conf, x(300_000), { now: NOW, wish, lastSent: NOW - 60 * MIN }).why, /compacted 60 min ago/)
+  assert.equal(smartVerdict(conf, x(300_000), { now: NOW, wish, lastSent: NOW - 100 * MIN }).verdict, 'ask')
+  const o = office()
+  askFor(o.root, 'full', 'the release is out', NOW - 61 * MIN)
+  assert.equal(wishOf(o.root, 'full', NOW), null)
 })
 
 test('cadence: a pass runs every everyMin, not every watchdog tick', () => {
